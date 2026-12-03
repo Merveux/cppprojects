@@ -10,7 +10,7 @@ int main() {
 
     srand(time(0));
 
-    // List of words to use
+    //Array of words
     string words[] = {
         "apple", "teacher", "computer",
         "school", "programming", "keyboard",
