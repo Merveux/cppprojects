@@ -10,12 +10,12 @@ int main() {
 
     srand(time(0));
 
-    // List of words
+    // List of words to use
     string words[] = {
         "apple", "teacher", "computer",
         "school", "programming", "keyboard",
         "internet", "science", "football",
-        "friend" 
+        "friend"
     };
 
     int numberOfWords = 10;
