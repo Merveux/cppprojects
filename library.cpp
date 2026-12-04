@@ -1,8 +1,8 @@
-
 #include <iostream>
 #include <string>
 #include <vector>
 #include <limits>
+#include <fstream>
 
 using namespace std;
 
@@ -387,10 +387,137 @@ Book::Genre readGenre() {
 }
 
 // =====================================
-// 6. MAIN FUNCTION
+// 6. LIBRARIAN REGISTRATION AND LOGIN
+// =====================================
+
+bool setupLibrarianAccount() {
+
+    ifstream checkFile("librarians.txt");
+
+    if (checkFile.good()) {
+        checkFile.close();
+        return true;
+    }
+
+    checkFile.close();
+
+    cout << "\n====================================" << endl;
+    cout << "     FIRST-TIME LIBRARIAN SETUP" << endl;
+    cout << "====================================" << endl;
+
+    cout << "No librarian account was found." << endl;
+    cout << "Register the first librarian account." << endl;
+
+    string username, password;
+
+    do {
+        cout << "Create librarian username: ";
+        getline(cin, username);
+
+        if (username.empty())
+            cout << "Username cannot be empty." << endl;
+
+    } while (username.empty());
+
+    do {
+        cout << "Create librarian password: ";
+        getline(cin, password);
+
+        if (password.empty())
+            cout << "Password cannot be empty." << endl;
+
+    } while (password.empty());
+
+    ofstream saveFile("librarians.txt");
+
+    if (!saveFile) {
+        cout << "Error saving librarian account." << endl;
+        return false;
+    }
+
+    saveFile << username << endl;
+    saveFile << password << endl;
+
+    saveFile.close();
+
+    cout << "\nLibrarian registered successfully!" << endl;
+
+    return true;
+}
+
+// LIBRARIAN LOGIN
+bool librarianLogin() {
+
+    ifstream accountFile("librarians.txt");
+
+    if (!accountFile) {
+        cout << "Cannot open librarian account file." << endl;
+        return false;
+    }
+
+    string savedUsername, savedPassword;
+
+    getline(accountFile, savedUsername);
+    getline(accountFile, savedPassword);
+
+    accountFile.close();
+
+    if (savedUsername.empty() || savedPassword.empty()) {
+        cout << "Librarian account file is invalid." << endl;
+        return false;
+    }
+
+    cout << "\n====================================" << endl;
+    cout << "          LIBRARIAN LOGIN" << endl;
+    cout << "====================================" << endl;
+
+    const int maximumAttempts = 3;
+
+    for (int attempt = 1; attempt <= maximumAttempts; attempt++) {
+
+        string username, password;
+
+        cout << "\nUsername: ";
+        getline(cin, username);
+
+        cout << "Password: ";
+        getline(cin, password);
+
+        if (username == savedUsername &&
+            password == savedPassword) {
+
+            cout << "\nLogin successful. Welcome, "
+                 << savedUsername << "!" << endl;
+
+            return true;
+        }
+
+        cout << "Incorrect username or password." << endl;
+
+        cout << "Attempts remaining: "
+             << maximumAttempts - attempt << endl;
+    }
+
+    cout << "\nAccess denied!" << endl;
+
+    return false;
+}
+
+// =====================================
+// 7. MAIN FUNCTION
 // =====================================
 
 int main() {
+
+    // FIRST-TIME LIBRARIAN REGISTRATION
+    if (!setupLibrarianAccount()) {
+        return 1;
+    }
+
+    // REQUIRE LIBRARIAN LOGIN
+    if (!librarianLogin()) {
+        return 0;
+    }
 
     Library library;
     int choice;
