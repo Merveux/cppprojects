@@ -2,21 +2,18 @@
 #include <iostream>
 #include <string>
 #include <vector>
+#include <limits>
 
 using namespace std;
-
 
 // =====================================
 // 1. BOOK CLASS
 // =====================================
 
 class Book {
-
 public:
-
-    // Different book genres
     enum Genre {
-        fiction,
+        fiction = 1,
         nonfiction,
         periodical,
         biography,
@@ -24,527 +21,487 @@ public:
     };
 
 private:
-
     string ISBN;
     string Title;
     string Author;
     int copyright_date;
     bool checked_out;
+    string borrowedBy;
     Genre genre;
 
-
 public:
+    Book(string i, string t, string a, int d, Genre g)
+        : ISBN(i), Title(t), Author(a),
+          copyright_date(d), checked_out(false),
+          borrowedBy(""), genre(g) {}
 
-    // Constructor
-    Book(string i, string t, string a, int d, Genre g) {
-        ISBN = i;
-        Title = t;
-        Author = a;
-        copyright_date = d;
-        genre = g;
-        checked_out = false;
-    }
-
-
-    // Getters
-    string getISBN() {
+    string getISBN() const {
         return ISBN;
     }
 
-    string getTitle() {
+    string getTitle() const {
         return Title;
     }
 
-    string getAuthor() {
+    string getAuthor() const {
         return Author;
     }
 
-    int getCopyrightDate() {
-        return copyright_date;
-    }
-
-    bool isCheckedOut() {
+    bool isCheckedOut() const {
         return checked_out;
     }
 
-    Genre getGenre() {
-        return genre;
+    string getBorrowedBy() const {
+        return borrowedBy;
     }
 
-
-    // Check out a book
-    void checkOut() {
-        if (checked_out == false) {
-            checked_out = true;
-            cout << "Book checked out successfully." << endl;
-        }
-        else {
-            cout << "Book is already checked out." << endl;
-        }
+    bool operator==(const Book& other) const {
+        return ISBN == other.ISBN;
     }
 
+    void checkOut(string card) {
+        checked_out = true;
+        borrowedBy = card;
+    }
 
-    // Check in a book
     void checkIn() {
-        if (checked_out == true) {
-            checked_out = false;
-            cout << "Book checked in successfully." << endl;
-        }
-        else {
-            cout << "Book is not checked out." << endl;
+        checked_out = false;
+        borrowedBy = "";
+    }
+
+    string displayGenre() const {
+        switch (genre) {
+            case fiction: return "Fiction";
+            case nonfiction: return "Nonfiction";
+            case periodical: return "Periodical";
+            case biography: return "Biography";
+            case children: return "Children";
+            default: return "Unknown";
         }
     }
 
-
-    // Overload == operator
-    bool operator==(Book b) {
-        return ISBN == b.ISBN;
-    }
-
-
-    // Overload != operator
-    bool operator!=(Book b) {
-        return ISBN != b.ISBN;
-    }
-
-
-    // Convert genre into text
-    string displayGenre() {
-
-        if (genre == fiction) {
-            return "Fiction";
-        }
-        else if (genre == nonfiction) {
-            return "Nonfiction";
-        }
-        else if (genre == periodical) {
-            return "Periodical";
-        }
-        else if (genre == biography) {
-            return "Biography";
-        }
-        else {
-            return "Children";
-        }
-    }
-
-
-    // Overload << operator
-    friend ostream& operator<<(ostream& out, Book b) {
-
+    friend ostream& operator<<(ostream& out, const Book& b) {
         out << "Title: " << b.Title << endl;
         out << "Author: " << b.Author << endl;
         out << "ISBN: " << b.ISBN << endl;
+        out << "Copyright year: " << b.copyright_date << endl;
         out << "Genre: " << b.displayGenre() << endl;
 
         return out;
     }
-
 };
-
 
 // =====================================
 // 2. PATRON CLASS
 // =====================================
 
 class Patron {
-
 private:
-
     string username;
     string card_number;
     int owed_fees;
 
-
 public:
+    Patron(string u, string c, int f)
+        : username(u), card_number(c), owed_fees(f) {}
 
-    // Constructor
-    Patron(string u, string c, int f) {
-        username = u;
-        card_number = c;
-        owed_fees = f;
-    }
-
-
-    // Getters
-    string getUsername() {
+    string getUsername() const {
         return username;
     }
 
-    string getCardNumber() {
+    string getCardNumber() const {
         return card_number;
     }
 
-    int getOwedFees() {
+    int getOwedFees() const {
         return owed_fees;
     }
 
-
-    // Check if patron owes fees
-    bool owesFees() {
-        if (owed_fees > 0) {
-            return true;
-        }
-        else {
-            return false;
-        }
+    bool owesFees() const {
+        return owed_fees > 0;
     }
-
-
-    // Setter for fees
-    void setFees(int f) {
-        owed_fees = f;
-    }
-
 };
-
 
 // =====================================
 // 3. TRANSACTION CLASS
 // =====================================
 
 class Transaction {
-
 private:
-
     Book book;
     Patron patron;
     string activity;
     string date;
 
-
 public:
-
-    // Constructor
     Transaction(Book b, Patron p, string a, string d)
-        : book(b), patron(p), activity(a), date(d) {
-    }
+        : book(b), patron(p), activity(a), date(d) {}
 
-
-    // Display transaction
-    void display() {
-
+    void display() const {
         cout << "\nTransaction Details" << endl;
-
         cout << book;
-
         cout << "Patron: " << patron.getUsername() << endl;
+        cout << "Card number: " << patron.getCardNumber() << endl;
         cout << "Activity: " << activity << endl;
         cout << "Date: " << date << endl;
     }
-
 };
-
 
 // =====================================
 // 4. LIBRARY CLASS
 // =====================================
 
 class Library {
-
 private:
-
     vector<Book> books;
     vector<Patron> patrons;
     vector<Transaction> transactions;
 
+    int findBook(string isbn) const {
+        for (int i = 0; i < books.size(); i++) {
+            if (books[i].getISBN() == isbn)
+                return i;
+        }
+        return -1;
+    }
+
+    int findPatron(string card) const {
+        for (int i = 0; i < patrons.size(); i++) {
+            if (patrons[i].getCardNumber() == card)
+                return i;
+        }
+        return -1;
+    }
 
 public:
 
-    // Add a book
+    // ADD A BOOK
     void addBook(Book b) {
-
-        // Prevent duplicate ISBNs
-        for (int i = 0; i < books.size(); i++) {
-
-            if (books[i] == b) {
-                cout << "Book already exists." << endl;
-                return;
-            }
+        if (findBook(b.getISBN()) != -1) {
+            cout << "Book already exists." << endl;
+            return;
         }
 
         books.push_back(b);
-
         cout << "Book added successfully." << endl;
     }
 
-
-    // Add a patron
+    // REGISTER A PATRON
     void addPatron(Patron p) {
-
-        // Prevent duplicate card numbers
-        for (int i = 0; i < patrons.size(); i++) {
-
-            if (patrons[i].getCardNumber() == p.getCardNumber()) {
-                cout << "Patron already exists." << endl;
-                return;
-            }
+        if (findPatron(p.getCardNumber()) != -1) {
+            cout << "Patron already exists." << endl;
+            return;
         }
 
         patrons.push_back(p);
-
-        cout << "Patron added successfully." << endl;
+        cout << "Patron registered successfully." << endl;
     }
 
-
-    // Check out a book
+    // BORROW A BOOK
     void checkOutBook(string isbn, string card, string date) {
+        int bookIndex = findBook(isbn);
+        int patronIndex = findPatron(card);
 
-        int bookIndex = -1;
-        int patronIndex = -1;
-
-
-        // Find the book
-        for (int i = 0; i < books.size(); i++) {
-
-            if (books[i].getISBN() == isbn) {
-                bookIndex = i;
-            }
-        }
-
-
-        // Find the patron
-        for (int i = 0; i < patrons.size(); i++) {
-
-            if (patrons[i].getCardNumber() == card) {
-                patronIndex = i;
-            }
-        }
-
-
-        // Check if book exists
         if (bookIndex == -1) {
-            cout << "Error: Book not found." << endl;
+            cout << "Book not found." << endl;
             return;
         }
 
-
-        // Check if patron exists
         if (patronIndex == -1) {
-            cout << "Error: Patron not found." << endl;
+            cout << "Patron not found." << endl;
             return;
         }
 
-
-        // Check if patron owes fees
-        if (patrons[patronIndex].owesFees() == true) {
-            cout << "Error: Patron owes library fees." << endl;
+        if (patrons[patronIndex].owesFees()) {
+            cout << "Patron owes library fees." << endl;
             return;
         }
 
-
-        // Check if book is already checked out
-        if (books[bookIndex].isCheckedOut() == true) {
-            cout << "Error: Book is already checked out." << endl;
+        if (books[bookIndex].isCheckedOut()) {
+            cout << "Book is already borrowed." << endl;
             return;
         }
 
+        books[bookIndex].checkOut(card);
 
-        // Create transaction
-        Transaction t(books[bookIndex], patrons[patronIndex],
-                      "Check Out", date);
+        Transaction t(books[bookIndex],
+                      patrons[patronIndex],
+                      "Borrowed", date);
 
         transactions.push_back(t);
 
-
-        // Check out the book
-        books[bookIndex].checkOut();
-
+        cout << "Book borrowed successfully!" << endl;
     }
 
-
-    // Check in a book
+    // RETURN A BOOK
     void checkInBook(string isbn, string card, string date) {
+        int bookIndex = findBook(isbn);
+        int patronIndex = findPatron(card);
 
-        int bookIndex = -1;
-        int patronIndex = -1;
-
-
-        // Find the book
-        for (int i = 0; i < books.size(); i++) {
-
-            if (books[i].getISBN() == isbn) {
-                bookIndex = i;
-            }
-        }
-
-
-        // Find the patron
-        for (int i = 0; i < patrons.size(); i++) {
-
-            if (patrons[i].getCardNumber() == card) {
-                patronIndex = i;
-            }
-        }
-
-
-        if (bookIndex == -1) {
-            cout << "Error: Book not found." << endl;
+        if (bookIndex == -1 || patronIndex == -1) {
+            cout << "Book or patron not found." << endl;
             return;
         }
 
-
-        if (patronIndex == -1) {
-            cout << "Error: Patron not found." << endl;
+        if (!books[bookIndex].isCheckedOut()) {
+            cout << "Book is not borrowed." << endl;
             return;
         }
 
-
-        if (books[bookIndex].isCheckedOut() == false) {
-            cout << "Error: Book is not checked out." << endl;
+        if (books[bookIndex].getBorrowedBy() != card) {
+            cout << "This book was borrowed by another patron." << endl;
             return;
         }
 
-
-        // Create transaction
-        Transaction t(books[bookIndex], patrons[patronIndex],
-                      "Check In", date);
+        Transaction t(books[bookIndex],
+                      patrons[patronIndex],
+                      "Returned", date);
 
         transactions.push_back(t);
 
-
-        // Check in the book
         books[bookIndex].checkIn();
 
+        cout << "Book returned successfully!" << endl;
     }
 
-
-    // Return names of patrons who owe fees
-    vector<string> getPatronsWithFees() {
-
-        vector<string> names;
-
-
-        for (int i = 0; i < patrons.size(); i++) {
-
-            if (patrons[i].owesFees() == true) {
-
-                names.push_back(patrons[i].getUsername());
-
-            }
-        }
-
-        return names;
-    }
-
-
-    // Display all books
-    void displayBooks() {
+    // DISPLAY BOOKS
+    void displayBooks(bool availableOnly = false) const {
+        bool found = false;
 
         cout << "\nLIBRARY BOOKS" << endl;
 
         for (int i = 0; i < books.size(); i++) {
 
-            cout << books[i];
+            if (availableOnly && books[i].isCheckedOut())
+                continue;
 
-            if (books[i].isCheckedOut() == true) {
-                cout << "Status: Checked Out" << endl;
-            }
-            else {
+            found = true;
+
+            cout << "\n" << books[i];
+
+            if (books[i].isCheckedOut()) {
+                cout << "Status: Borrowed" << endl;
+                cout << "Borrower's card: "
+                     << books[i].getBorrowedBy() << endl;
+            } else {
                 cout << "Status: Available" << endl;
             }
+        }
 
-            cout << endl;
+        if (!found)
+            cout << "No books found." << endl;
+    }
+
+    // DISPLAY PATRONS
+    void displayPatrons() const {
+        cout << "\nREGISTERED PATRONS" << endl;
+
+        for (int i = 0; i < patrons.size(); i++) {
+            cout << "Name: " << patrons[i].getUsername()
+                 << " | Card: " << patrons[i].getCardNumber()
+                 << " | Fees: " << patrons[i].getOwedFees()
+                 << endl;
         }
     }
 
+    // DISPLAY PATRONS WITH FEES
+    void displayPatronsWithFees() const {
+        bool found = false;
 
-    // Display all transactions
-    void displayTransactions() {
+        cout << "\nPATRONS WHO OWE FEES" << endl;
+
+        for (int i = 0; i < patrons.size(); i++) {
+            if (patrons[i].owesFees()) {
+                cout << patrons[i].getUsername()
+                     << " - Fees: "
+                     << patrons[i].getOwedFees() << endl;
+                found = true;
+            }
+        }
+
+        if (!found)
+            cout << "No patrons owe fees." << endl;
+    }
+
+    // DISPLAY TRANSACTIONS
+    void displayTransactions() const {
+        if (transactions.empty()) {
+            cout << "No transactions recorded." << endl;
+            return;
+        }
 
         for (int i = 0; i < transactions.size(); i++) {
-
             transactions[i].display();
-
         }
     }
-
 };
 
+// =====================================
+// 5. INPUT FUNCTIONS
+// =====================================
+
+int readInt(string message) {
+    int value;
+
+    while (true) {
+        cout << message;
+
+        if (cin >> value) {
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+            return value;
+        }
+
+        cout << "Invalid input. Enter a number." << endl;
+
+        cin.clear();
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');
+    }
+}
+
+string readText(string message) {
+    string value;
+    cout << message;
+    getline(cin, value);
+    return value;
+}
+
+Book::Genre readGenre() {
+    cout << "\nBOOK GENRES" << endl;
+    cout << "1. Fiction" << endl;
+    cout << "2. Nonfiction" << endl;
+    cout << "3. Periodical" << endl;
+    cout << "4. Biography" << endl;
+    cout << "5. Children" << endl;
+
+    int choice;
+
+    do {
+        choice = readInt("Choose genre: ");
+
+        if (choice < 1 || choice > 5)
+            cout << "Choose between 1 and 5." << endl;
+
+    } while (choice < 1 || choice > 5);
+
+    return static_cast<Book::Genre>(choice);
+}
 
 // =====================================
-// MAIN FUNCTION
+// 6. MAIN FUNCTION
 // =====================================
 
 int main() {
 
-    // Create library
     Library library;
+    int choice;
 
+    // SAMPLE BOOKS
+    library.addBook(Book("101", "Things Fall Apart",
+                         "Chinua Achebe", 1958, Book::fiction));
 
-    // Create books using the different genres
-    Book b1("101", "Things Fall Apart",
-            "Chinua Achebe", 1958, Book::fiction);
+    library.addBook(Book("102", "Introduction to C++",
+                         "Bjarne Stroustrup", 2013, Book::nonfiction));
 
-    Book b2("102", "Introduction to C++",
-            "Bjarne Stroustrup", 2013, Book::nonfiction);
+    library.addBook(Book("103", "National Geographic",
+                         "Various Authors", 2024, Book::periodical));
 
-    Book b3("103", "National Geographic",
-            "Various Authors", 2024, Book::periodical);
+    // SAMPLE PATRONS
+    library.addPatron(Patron("Alice", "001", 0));
+    library.addPatron(Patron("Bob", "002", 100));
+    library.addPatron(Patron("Charlie", "003", 0));
 
-    Book b4("104", "The Life of Mandela",
-            "John Smith", 2020, Book::biography);
+    do {
 
-    Book b5("105", "Fairy Tales",
-            "Charles Perrault", 2022, Book::children);
+        cout << "\n====================================" << endl;
+        cout << "       LIBRARY MANAGEMENT SYSTEM" << endl;
+        cout << "====================================" << endl;
 
+        cout << "1. Add a new book" << endl;
+        cout << "2. Register a new patron" << endl;
+        cout << "3. Borrow a book" << endl;
+        cout << "4. Return a book" << endl;
+        cout << "5. Display all books" << endl;
+        cout << "6. Display available books" << endl;
+        cout << "7. Display registered patrons" << endl;
+        cout << "8. Display patrons who owe fees" << endl;
+        cout << "9. Display transactions" << endl;
+        cout << "0. Exit" << endl;
 
-    // Add books to library
-    library.addBook(b1);
-    library.addBook(b2);
-    library.addBook(b3);
-    library.addBook(b4);
-    library.addBook(b5);
+        choice = readInt("\nEnter your choice: ");
 
+        switch (choice) {
 
-    // Create patrons
-    Patron p1("Alice", "001", 0);
-    Patron p2("Bob", "002", 100);
-    Patron p3("Charlie", "003", 0);
+            case 1: {
+                string isbn = readText("Enter ISBN: ");
+                string title = readText("Enter title: ");
+                string author = readText("Enter author: ");
+                int year = readInt("Enter copyright year: ");
+                Book::Genre genre = readGenre();
 
+                library.addBook(Book(isbn, title, author, year, genre));
+                break;
+            }
 
-    // Add patrons to library
-    library.addPatron(p1);
-    library.addPatron(p2);
-    library.addPatron(p3);
+            case 2: {
+                string name = readText("Enter patron name: ");
+                string card = readText("Enter card number: ");
+                int fees = readInt("Enter outstanding fees: ");
 
+                if (fees < 0) {
+                    cout << "Fees cannot be negative." << endl;
+                } else {
+                    library.addPatron(Patron(name, card, fees));
+                }
+                break;
+            }
 
-    // Display books
-    library.displayBooks();
+            case 3: {
+                string isbn = readText("Enter book ISBN: ");
+                string card = readText("Enter patron card number: ");
+                string date = readText("Enter borrowing date: ");
 
+                library.checkOutBook(isbn, card, date);
+                break;
+            }
 
-    // Test checkout
-    cout << "\n--- CHECKOUT TEST ---" << endl;
+            case 4: {
+                string isbn = readText("Enter book ISBN: ");
+                string card = readText("Enter patron card number: ");
+                string date = readText("Enter return date: ");
 
-    library.checkOutBook("101", "001", "21/11/2026");
+                library.checkInBook(isbn, card, date);
+                break;
+            }
 
-    // Bob cannot check out because he owes fees
-    library.checkOutBook("102", "002", "21/11/2026");
+            case 5:
+                library.displayBooks();
+                break;
 
+            case 6:
+                library.displayBooks(true);
+                break;
 
-    // Test check-in
-    cout << "\n--- CHECK-IN TEST ---" << endl;
+            case 7:
+                library.displayPatrons();
+                break;
 
-    library.checkInBook("101", "001", "22/11/2026");
+            case 8:
+                library.displayPatronsWithFees();
+                break;
 
+            case 9:
+                library.displayTransactions();
+                break;
 
-    // Display transactions
-    cout << "\n--- TRANSACTIONS ---" << endl;
+            case 0:
+                cout << "Thank you for using the system!" << endl;
+                break;
 
-    library.displayTransactions();
+            default:
+                cout << "Invalid choice. Try again." << endl;
+        }
 
-
-    // Display patrons who owe fees
-    cout << "\n--- PATRONS WHO OWE FEES ---" << endl;
-
-    vector<string> names = library.getPatronsWithFees();
-
-    for (int i = 0; i < names.size(); i++) {
-
-        cout << names[i] << endl;
-
-    }
-
+    } while (choice != 0);
 
     return 0;
 }
